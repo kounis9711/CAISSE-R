@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>🧾 Caisse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Nunito',sans-serif;background:#0f0f0f;color:#f0ede8;max-width:430px;margin:0 auto;display:flex;flex-direction:column;height:100%;height:100dvh}
+
+.header{background:#1a1a1a;padding:12px 14px;display:flex;align-items:center;gap:8px;border-bottom:2px solid #2a2a2a;flex-shrink:0;z-index:60}
+.header-title{font-family:‘Space Mono’,monospace;font-size:15px;font-weight:700;letter-spacing:1px;color:#FF6B35;flex:1}
+.hbtn{font-size:11px;font-weight:800;padding:5px 11px;border-radius:20px;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;font-family:‘Nunito’,sans-serif}
+.hbtn:active{transform:scale(0.95)}
+
+.tabs{display:flex;background:#141414;border-bottom:2px solid #2a2a2a;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:11px 13px;font-size:12px;font-weight:800;color:#555;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;font-family:‘Nunito’,sans-serif}
+
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.active{display:flex}
+#menu-view{flex-direction:column}
+.menu-scroll{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.content{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.slabel{font-size:11px;font-weight:800;color:#555;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+
+/* NAME INPUT in total bar */
+.name-input-wrap{margin-bottom:10px}
+.name-input{width:100%;background:#141414;border:1.5px solid #2a2a2a;border-radius:10px;padding:9px 13px;color:#f0ede8;font-family:‘Nunito’,sans-serif;font-size:14px;font-weight:700;outline:none;transition:border-color .2s}
+.name-input:focus{border-color:#FF6B35}
+.name-input::placeholder{color:#3a3a3a}
+
+.item-card{background:#1a1a1a;border:1.5px solid #252525;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all .15s;margin-bottom:8px;user-select:none;-webkit-tap-highlight-color:transparent}
+.item-card:active{transform:scale(0.98);opacity:0.85}
+.item-card.in-cart{border-color:var(–accent,#FF6B35);background:color-mix(in srgb,var(–accent,#FF6B35) 10%,#1a1a1a)}
+.item-name{font-size:14px;font-weight:700}
+.item-sub{font-size:11px;color:#666;margin-top:2px}
+.item-price-wrap{display:flex;align-items:center;gap:6px}
+.item-price{font-family:‘Space Mono’,monospace;font-size:14px;font-weight:700;color:var(–accent,#FF6B35)}
+.item-qty{background:var(–accent,#FF6B35);color:#fff;font-size:11px;font-weight:900;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.cart-panel{background:#141414;border-top:2px solid #222;overflow-y:auto;max-height:38vh;flex-shrink:0;-webkit-overflow-scrolling:touch}
+.cart-panel-header{padding:8px 14px 4px;font-size:11px;font-weight:800;color:#555;letter-spacing:1.5px;text-transform:uppercase}
+.cart-item{border-bottom:1px solid #1e1e1e;padding:10px 14px}
+.cart-item-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cart-item-name{font-size:13px;font-weight:800;flex:1}
+.cart-remove{background:#1f0f0f;border:1.5px solid #3a1515;color:#E74C3C;font-size:13px;width:26px;height:26px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cart-remove:active{transform:scale(0.9)}
+
+.sauce-input{width:100%;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:10px;padding:8px 12px;color:#f0ede8;font-family:‘Nunito’,sans-serif;font-size:13px;font-weight:600;outline:none;transition:border-color .2s;margin-bottom:8px}
+.sauce-input:focus{border-color:var(–accent,#FF6B35)}
+.sauce-input::placeholder{color:#3a3a3a}
+
+.micro-label{font-size:10px;font-weight:800;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{padding:5px 12px;border-radius:30px;border:1.5px solid #2e2e2e;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;background:#1a1a1a;white-space:nowrap;user-select:none;font-family:‘Nunito’,sans-serif;-webkit-tap-highlight-color:transparent}
+.chip:active{transform:scale(0.95)}
+.chip.on{border-color:var(–accent,#FF6B35);background:color-mix(in srgb,var(–accent,#FF6B35) 20%,#1a1a1a);color:var(–accent,#FF6B35)}
+.chip .cp{font-size:10px;color:#555;margin-left:3px}
+.chip.on .cp{opacity:.7}
+
+.total-bar{background:#1a1a1a;border-top:2px solid #2a2a2a;padding:12px 14px;flex-shrink:0}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.total-lbl{font-size:12px;color:#666;font-weight:700}
+.total-amt{font-family:‘Space Mono’,monospace;font-size:22px;font-weight:700}
+.btn-row{display:flex;gap:8px}
+.btn{flex:1;padding:13px;border-radius:12px;border:none;font-family:‘Nunito’,sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all .15s}
+.btn:active{transform:scale(0.97)}
+.btn-pay{background:#FF6B35;color:#fff}
+.btn-later{background:#222;color:#888}
+
+/* BILAN */
+.bilan{background:#1a1a1a;border:1.5px solid #252525;border-radius:14px;padding:14px;margin-bottom:14px}
+.bilan-title{font-size:11px;font-weight:800;color:#555;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.bilan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.bilan-cell{background:#141414;border-radius:10px;padding:10px 12px}
+.bilan-val{font-family:‘Space Mono’,monospace;font-size:14px;font-weight:700;white-space:nowrap}
+.bilan-lbl{font-size:10px;color:#555;font-weight:700;margin-top:3px}
+.jaction-row{display:flex;gap:8px}
+.jaction-btn{flex:1;padding:10px;border-radius:10px;border:none;font-family:‘Nunito’,sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s}
+.jaction-btn:active{transform:scale(0.97)}
+.jaction-btn.share{background:#1a2a3a;color:#3498DB}
+.jaction-btn.reset{background:#2a1a1a;color:#E74C3C}
+
+/* JOURNAL CARDS */
+/* retrieved = grisée ; non-retrieved = surbrillance (border accent) */
+.jcard{border-radius:12px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;transition:all .2s}
+.jcard.pending{background:#1a1a1a;border:1.5px solid #3a2a1a}   /* en attente récup → chaud */
+.jcard.done{background:#111;border:1.5px solid #1e1e1e;opacity:.55} /* récupéré → grisé */
+
+/* P button */
+.pbtn{width:34px;height:34px;border-radius:50%;border:2.5px solid;display:flex;align-items:center;justify-content:center;font-family:‘Space Mono’,monospace;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .2s;background:transparent;-webkit-tap-highlight-color:transparent}
+.pbtn.unpaid{border-color:#E74C3C;color:#E74C3C}
+.pbtn.paid{border-color:#2ECC71;color:#2ECC71;background:color-mix(in srgb,#2ECC71 15%,transparent)}
+
+/* R button */
+.rbtn{width:34px;height:34px;border-radius:50%;border:2.5px solid;display:flex;align-items:center;justify-content:center;font-family:‘Space Mono’,monospace;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .2s;background:transparent;-webkit-tap-highlight-color:transparent}
+.rbtn.noretrieved{border-color:#F39C12;color:#F39C12}
+.rbtn.retrieved{border-color:#555;color:#555;background:transparent}
+
+.jbtns{display:flex;gap:6px;flex-shrink:0;flex-direction:column;align-items:center}
+.jinfo{flex:1;min-width:0}
+.jmeta{display:flex;justify-content:space-between;align-items:center}
+.jmeta-right{display:flex;align-items:center;gap:6px}
+.jid{font-size:11px;font-weight:700;color:#555}
+.jname{font-size:13px;font-weight:900;color:#f0ede8;margin-bottom:2px}
+.jtotal{font-family:‘Space Mono’,monospace;font-size:15px;font-weight:700}
+.jitems{font-size:12px;color:#888;margin:3px 0;line-height:1.6}
+.jitems .gi{color:#4CAF8A}
+.jitems .sauce-c{color:#E67E22}
+.jtime{font-size:11px;color:#555}
+.jstatus{font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px}
+.jstatus.paid{background:color-mix(in srgb,#2ECC71 20%,transparent);color:#2ECC71}
+.jstatus.unpaid{background:color-mix(in srgb,#E74C3C 20%,transparent);color:#E74C3C}
+.jdel{background:#1f0f0f;border:1.5px solid #3a1515;color:#E74C3C;font-size:10px;width:20px;height:20px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.jdel:active{transform:scale(0.9)}
+
+.empty{text-align:center;padding:56px 24px;color:#383838}
+.empty-icon{font-size:44px;margin-bottom:10px}
+.empty-txt{font-size:14px;font-weight:600}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-overlay.hidden{display:none}
+.modal{background:#1a1a1a;border:1.5px solid #333;border-radius:18px;padding:22px;width:100%;max-width:340px}
+.modal-title{font-size:16px;font-weight:900;margin-bottom:8px}
+.modal-sub{font-size:13px;color:#888;line-height:1.5;margin-bottom:16px}
+
+/* SETTINGS */
+.ssection{background:#1a1a1a;border-radius:14px;border:1.5px solid #252525;margin-bottom:12px;overflow:hidden}
+.sshead{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sshead h3{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+.sshead .arrow{color:#444;font-size:16px;transition:transform .2s}
+.ssection.open .sshead .arrow{transform:rotate(180deg)}
+.ssbody{display:none;padding:12px 14px;border-top:1px solid #252525}
+.ssection.open .ssbody{display:block}
+.srow{display:flex;gap:7px;margin-bottom:8px;align-items:center}
+.si{flex:1;background:#141414;border:1.5px solid #252525;border-radius:10px;padding:8px 10px;color:#f0ede8;font-family:‘Nunito’,sans-serif;font-size:13px;font-weight:600;outline:none;min-width:0}
+.si:focus{border-color:#FF6B35}
+.si-sm{width:76px;flex:0 0 76px}
+.sdel{background:#1a0d0d;border:1.5px solid #3a1515;color:#E74C3C;border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer;flex-shrink:0;font-family:‘Nunito’,sans-serif}
+.sadd{background:#141414;border:1.5px dashed #2e2e2e;color:#666;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;width:100%;margin-top:2px;font-family:‘Nunito’,sans-serif}
+.divider{border:none;border-top:1px solid #1e1e1e;margin:10px 0}
+.sync-note{font-size:10px;color:#4CAF8A;font-weight:700;padding:4px 8px;background:color-mix(in srgb,#4CAF8A 10%,#141414);border-radius:6px;margin-bottom:8px;display:inline-block}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <span class="header-title">🧾 CAISSE</span>
+  <button class="hbtn" id="btn-settings" style="background:#252525;color:#888" onclick="toggleView('settings')">⚙️</button>
+  <button class="hbtn" id="btn-journal" style="background:#252525;color:#888" onclick="toggleView('journal')">📋 <span id="journal-count"></span></button>
+</div>
+
+<!-- MENU VIEW -->
+
+<div class="view active" id="menu-view">
+  <div class="tabs" id="tabs"></div>
+  <div class="menu-scroll" id="menu-items"></div>
+  <div class="cart-panel" id="cart-panel" style="display:none">
+    <div class="cart-panel-header" id="cart-panel-header"></div>
+    <div id="cart-lines"></div>
+  </div>
+  <div class="total-bar" id="total-bar" style="display:none">
+    <div class="name-input-wrap">
+      <input class="name-input" id="order-name-input" placeholder="👤 Nom du client (optionnel)" type="text" autocomplete="off"/>
+    </div>
+    <div class="total-row">
+      <div class="total-lbl" id="total-lbl">TOTAL</div>
+      <div class="total-amt" id="total-amt">0,00 €</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-pay" onclick="placeOrder(true)">✅ Payer</button>
+      <button class="btn btn-later" onclick="placeOrder(false)">⏳ Plus tard</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNAL VIEW -->
+
+<div class="view" id="journal-view">
+  <div class="content" id="journal-content"></div>
+</div>
+
+<!-- SETTINGS VIEW -->
+
+<div class="view" id="settings-view">
+  <div class="content" id="settings-content"></div>
+</div>
+
+<!-- MODAL RESET -->
+
+<div class="modal-overlay hidden" id="modal-reset">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">⚠️ Réinitialiser le journal ?</div>
+    <div class="modal-sub" id="modal-sub">Toutes les commandes seront supprimées définitivement.</div>
+    <div class="btn-row">
+      <button class="btn" style="background:#252525;color:#aaa" onclick="document.getElementById('modal-reset').classList.add('hidden')">Annuler</button>
+      <button class="btn" style="background:#E74C3C;color:#fff" onclick="resetJournal()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// ITEM POOL — shared source of truth for items used across menus
+// burgerMenu + burgerSeul share the same item pool "poolBurger"
+// wrapMenu   + wrapSeul   share the same item pool "poolWrap"
+// ─────────────────────────────────────────────────────────────────────────────
+const GARNITURES = ["Salade","Tomates","Oignons"];
+const LS_KEY = "caisse_orders_v2";
+const LS_DATA_KEY = "caisse_data_v2";
+
+const DEFAULT_DATA = {
+  // Shared item pools — menus reference these by key
+  pools: {
+    burger:   [{id:"b1",name:"Classic Burger",price:9.5},{id:"b2",name:"Double Burger",price:11.5},{id:"b3",name:"Cheese Burger",price:10},{id:"b4",name:"BBQ Burger",price:10.5}],
+    burgerS:  [{id:"bs1",name:"Classic Burger",price:6.5},{id:"bs2",name:"Double Burger",price:8.5},{id:"bs3",name:"Cheese Burger",price:7}],
+    wrap:     [{id:"w1",name:"Wrap Poulet",price:9},{id:"w2",name:"Wrap Légumes",price:8.5},{id:"w3",name:"Wrap Falafel",price:8}],
+    wrapS:    [{id:"ws1",name:"Wrap Poulet",price:6},{id:"ws2",name:"Wrap Légumes",price:5.5},{id:"ws3",name:"Wrap Falafel",price:5}],
+    snack:    [{id:"pf1",name:"Mini Burger",price:5.5},{id:"pf2",name:"Nuggets x6",price:4.5},{id:"pf3",name:"Hot Dog",price:4},{id:"pf4",name:"Onion Rings",price:3.5}],
+    boisson:  [{id:"bo1",name:"Coca-Cola",price:2.5},{id:"bo2",name:"Eau plate",price:1.5},{id:"bo3",name:"Jus d'orange",price:2.5},{id:"bo4",name:"Ice Tea",price:2},{id:"bo5",name:"Café",price:1.8}],
+  },
+  menus: {
+    burger:     {label:"🍔 Menu Burger", color:"#FF6B35", include:"Burger + Frites + Boisson", extrasKey:"burger",  poolKey:"burger"},
+    wrap:       {label:"🌯 Menu Wrap",   color:"#4CAF8A", include:"Wrap + Frites + Boisson",   extrasKey:"wrap",    poolKey:"wrap"},
+    petitFaim:  {label:"😋 Petite Faim", color:"#9B59B6", include:"Snack seul",                extrasKey:"snack",   poolKey:"snack"},
+    burgerSeul: {label:"🍔 Burger Seul", color:"#E67E22", include:"Burger seul",               extrasKey:"burger",  poolKey:"burgerS"},
+    wrapSeul:   {label:"🌯 Wrap Seul",   color:"#2ECC71", include:"Wrap seul",                 extrasKey:"wrap",    poolKey:"wrapS"},
+    boissons:   {label:"🥤 Boissons",    color:"#3498DB", include:"Boisson seule",             extrasKey:"boisson", poolKey:"boisson"},
+  },
+  supplements: {
+    burger: [{id:"sup1",name:"+ Bacon",price:1.5},{id:"sup2",name:"+ Cheddar",price:0.8},{id:"sup3",name:"+ Avocat",price:1.2},{id:"sup4",name:"+ Oeuf",price:1}],
+    wrap:   [{id:"sw1",name:"+ Fromage",price:0.8},{id:"sw2",name:"+ Avocat",price:1.2},{id:"sw3",name:"+ Double Poulet",price:2}],
+    snack:  [{id:"ss1",name:"+ Sauce Dip",price:0.5},{id:"ss2",name:"+ Extra Portion",price:1.5}],
+    boisson:[],
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let data = loadData();
+let orders = loadOrders();
+let cart = [];
+let cartName = "";
+let activeTab = Object.keys(data.menus)[0];
+let currentView = "menu";
+let orderCounter = orders.length ? Math.max(...orders.map(o=>o.id))+1 : 1;
+let _idCtr = 9000;
+function uid(){ return "i"+(++_idCtr); }
+
+// ── PERSISTENCE ───────────────────────────────────────────────────────────────
+function loadData(){
+  try{
+    const r=localStorage.getItem(LS_DATA_KEY);
+    if(!r) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    const d=JSON.parse(r);
+    // Ensure boissons pool/menu/supp exist for old saves
+    if(!d.pools.boisson) d.pools.boisson=JSON.parse(JSON.stringify(DEFAULT_DATA.pools.boisson));
+    if(!d.menus.boissons) d.menus.boissons=JSON.parse(JSON.stringify(DEFAULT_DATA.menus.boissons));
+    if(!d.supplements.boisson) d.supplements.boisson=[];
+    if(!d.pools.burgerS) d.pools.burgerS=JSON.parse(JSON.stringify(DEFAULT_DATA.pools.burgerS));
+    if(!d.pools.wrapS) d.pools.wrapS=JSON.parse(JSON.stringify(DEFAULT_DATA.pools.wrapS));
+    return d;
+  }catch{ return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+}
+function saveData(){ try{localStorage.setItem(LS_DATA_KEY,JSON.stringify(data));}catch{} }
+function loadOrders(){
+  try{ const r=localStorage.getItem(LS_KEY); if(!r)return [];
+    return JSON.parse(r).map(o=>({...o,time:new Date(o.time)})); }
+  catch{ return []; }
+}
+function saveOrders(){ try{localStorage.setItem(LS_KEY,JSON.stringify(orders));}catch{} }
+
+// ── FORMAT ────────────────────────────────────────────────────────────────────
+function fp(p){ return p.toFixed(2).replace(".",",")+"\u00a0€"; }
+function ft(d){ return d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }
+function fd(d){ return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function getPoolItems(mk){ return data.pools[data.menus[mk].poolKey]||[]; }
+function getAllItems(){ return Object.values(data.pools).flat(); }
+function getItemById(id){ return getAllItems().find(i=>i.id===id); }
+function countInCart(itemId){ return cart.filter(l=>l.itemId===itemId).length; }
+function lineTotal(line){
+  const it=getItemById(line.itemId);
+  return (it?it.price:0)+line.supps.reduce((s,x)=>s+x.price,0);
+}
+function cartTotal(){ return cart.reduce((s,l)=>s+lineTotal(l),0); }
+
+// ── VIEW SWITCHING ────────────────────────────────────────────────────────────
+function toggleView(v){
+  currentView = (currentView===v)?"menu":v;
+  renderAll();
+}
+function renderAll(){
+  document.getElementById("menu-view").classList.toggle("active",currentView==="menu");
+  document.getElementById("journal-view").classList.toggle("active",currentView==="journal");
+  document.getElementById("settings-view").classList.toggle("active",currentView==="settings");
+  const bj=document.getElementById("btn-journal");
+  const bs=document.getElementById("btn-settings");
+  bj.style.background=currentView==="journal"?"#9B59B6":"#252525";
+  bj.style.color=currentView==="journal"?"#fff":"#888";
+  bs.style.background=currentView==="settings"?"#FF6B35":"#252525";
+  bs.style.color=currentView==="settings"?"#fff":"#888";
+  document.getElementById("journal-count").textContent=orders.length||"";
+  if(currentView==="menu") renderMenu();
+  if(currentView==="journal") renderJournal();
+  if(currentView==="settings") renderSettings();
+}
+
+// ── MENU RENDER ───────────────────────────────────────────────────────────────
+function renderMenu(){
+  const menu=data.menus[activeTab];
+  const accent=menu.color;
+  document.getElementById("menu-view").style.setProperty("--accent",accent);
+
+  // Tabs
+  document.getElementById("tabs").innerHTML=Object.entries(data.menus).map(([k,m])=>`
+    <div class="tab ${k===activeTab?"active":""}"
+      style="${k===activeTab?`color:${m.color};border-bottom-color:${m.color}`:""}"
+      onclick="setTab('${k}')">${esc(m.label)}</div>`).join("");
+
+  // Items from pool
+  const items=getPoolItems(activeTab);
+  document.getElementById("menu-items").innerHTML=
+    `<div class="slabel">${esc(menu.include)}</div>`+
+    items.map(item=>{
+      const qty=countInCart(item.id);
+      return `<div class="item-card ${qty>0?"in-cart":""}" onclick="addToCart('${item.id}')">
+        <div><div class="item-name">${esc(item.name)}</div><div class="item-sub">${esc(menu.include)}</div></div>
+        <div class="item-price-wrap">
+          <div class="item-price">${fp(item.price)}</div>
+          ${qty>0?`<div class="item-qty">${qty}</div>`:""}
+        </div></div>`;
+    }).join("");
+
+  const cp=document.getElementById("cart-panel");
+  const tb=document.getElementById("total-bar");
+  if(!cart.length){ cp.style.display="none"; tb.style.display="none"; return; }
+
+  cp.style.display="block"; tb.style.display="block";
+  document.getElementById("cart-panel-header").textContent=
+    `🛒 ${cart.length} article${cart.length>1?"s":""} — tapez pour en ajouter`;
+
+  const supps=data.supplements[menu.extrasKey]||[];
+  document.getElementById("cart-lines").innerHTML=cart.map(line=>{
+    const it=getItemById(line.itemId);
+    if(!it) return "";
+    const showGarni = menu.extrasKey!=="boisson";
+    const selSupps=supps.map(s=>`
+      <div class="chip ${line.supps.find(x=>x.id===s.id)?"on":""}"
+        onclick="toggleSupp('${line.lineKey}','${s.id}')" style="--accent:${accent}">
+        ${esc(s.name)}<span class="cp">+${fp(s.price)}</span></div>`).join("");
+    const selGarni=GARNITURES.map(g=>`
+      <div class="chip ${line.garnitures.includes(g)?"on":""}"
+        onclick="toggleGarni('${line.lineKey}','${esc(g)}')" style="--accent:${accent}">
+        ${esc(g)}</div>`).join("");
+    return `<div class="cart-item">
+      <div class="cart-item-row">
+        <div class="cart-item-name">${esc(it.name)}</div>
+        <button class="cart-remove" onclick="removeLine('${line.lineKey}')">✕</button>
+      </div>
+      ${showGarni?`<input class="sauce-input" placeholder="🥫 Sauces (ketchup, mayo, bbq...)"
+        value="${esc(line.sauceText)}" oninput="updateSauce('${line.lineKey}',this.value)"
+        style="--accent:${accent}"/>
+      <div class="micro-label">🥗 Garnitures</div>
+      <div class="chips">${selGarni}</div>`:""}
+      ${supps.length?`<div class="micro-label">➕ Suppléments</div><div class="chips">${selSupps}</div>`:""}
+    </div>`;
+  }).join("");
+
+  document.getElementById("total-lbl").textContent=`TOTAL · ${cart.length} article${cart.length>1?"s":""}`;
+  document.getElementById("total-amt").textContent=fp(cartTotal());
+  document.getElementById("total-bar").style.setProperty("--accent",accent);
+}
+
+function setTab(k){ activeTab=k; renderMenu(); }
+function addToCart(itemId){
+  cart.push({lineKey:uid(),itemId,sauceText:"",supps:[],garnitures:[]});
+  renderMenu();
+}
+function removeLine(lk){ cart=cart.filter(l=>l.lineKey!==lk); renderMenu(); }
+function updateSauce(lk,val){ const l=cart.find(x=>x.lineKey===lk); if(l) l.sauceText=val; }
+function toggleSupp(lk,suppId){
+  const line=cart.find(x=>x.lineKey===lk); if(!line) return;
+  const supps=data.supplements[data.menus[activeTab].extrasKey]||[];
+  const s=supps.find(x=>x.id===suppId); if(!s) return;
+  const has=line.supps.find(x=>x.id===suppId);
+  line.supps=has?line.supps.filter(x=>x.id!==suppId):[...line.supps,s];
+  renderMenu();
+}
+function toggleGarni(lk,g){
+  const line=cart.find(x=>x.lineKey===lk); if(!line) return;
+  line.garnitures=line.garnitures.includes(g)?line.garnitures.filter(x=>x!==g):[...line.garnitures,g];
+  renderMenu();
+}
+
+function placeOrder(paid){
+  if(!cart.length) return;
+  // Sync sauce text from DOM
+  cart.forEach(line=>{
+    const inp=document.querySelector(`#cart-lines input[oninput*="${line.lineKey}"]`);
+    if(inp) line.sauceText=inp.value;
+  });
+  const nameEl=document.getElementById("order-name-input");
+  const clientName=(nameEl?nameEl.value.trim():"");
+  const lines=cart.map(l=>({...l,itemName:getItemById(l.itemId)?.name||"?",unitTotal:lineTotal(l)}));
+  orders.unshift({id:orderCounter++,clientName,lines,total:cartTotal(),paid,retrieved:false,time:new Date()});
+  saveOrders();
+  cart=[]; cartName="";
+  if(nameEl) nameEl.value="";
+  currentView="journal"; renderAll();
+}
+
+// ── JOURNAL ───────────────────────────────────────────────────────────────────
+function renderJournal(){
+  const el=document.getElementById("journal-content");
+  const totalCA=orders.reduce((s,o)=>s+o.total,0);
+  const paye=orders.filter(o=>o.paid);
+  const attente=orders.filter(o=>!o.paid);
+  const nonRecup=orders.filter(o=>!o.retrieved);
+  const recup=orders.filter(o=>o.retrieved);
+
+  let html="";
+  if(orders.length>0){
+    html+=`<div class="bilan">
+      <div class="bilan-title">📊 Bilan</div>
+      <div class="bilan-grid">
+        <div class="bilan-cell"><div class="bilan-val" style="color:#f0ede8">${orders.length}</div><div class="bilan-lbl">commandes</div></div>
+        <div class="bilan-cell"><div class="bilan-val" style="color:#FF6B35">${fp(totalCA)}</div><div class="bilan-lbl">chiffre d'affaires</div></div>
+        <div class="bilan-cell"><div class="bilan-val" style="color:#2ECC71">${fp(paye.reduce((s,o)=>s+o.total,0))}</div><div class="bilan-lbl">✅ payé (${paye.length})</div></div>
+        <div class="bilan-cell"><div class="bilan-val" style="color:#E74C3C">${fp(attente.reduce((s,o)=>s+o.total,0))}</div><div class="bilan-lbl">⏳ en attente (${attente.length})</div></div>
+        <div class="bilan-cell"><div class="bilan-val" style="color:#F39C12">${nonRecup.length}</div><div class="bilan-lbl">🟡 à récupérer</div></div>
+        <div class="bilan-cell"><div class="bilan-val" style="color:#555">${recup.length}</div><div class="bilan-lbl">✔ récupérées</div></div>
+      </div>
+      <div class="jaction-row">
+        <button class="jaction-btn share" onclick="shareJournal()">📤 Partager</button>
+        <button class="jaction-btn reset" onclick="openReset()">🗑 Réinitialiser</button>
+      </div>
+    </div>`;
+  }
+
+  html+=`<div class="slabel">Commandes</div>`;
+  if(!orders.length){
+    html+=`<div class="empty"><div class="empty-icon">📋</div><div class="empty-txt">Aucune commande enregistrée</div></div>`;
+  } else {
+    // Sort: non-retrieved first, then retrieved (greyed)
+    const sorted=[...orders.filter(o=>!o.retrieved),...orders.filter(o=>o.retrieved)];
+    html+=sorted.map(o=>{
+      const done=o.retrieved;
+      const linesHtml=o.lines.map(l=>`<div>
+        • ${esc(l.itemName)}
+        ${l.garnitures?.length?`<span class="gi"> · ${esc(l.garnitures.join(", "))}</span>`:""}
+        ${l.sauceText?`<span class="sauce-c"> · ${esc(l.sauceText)}</span>`:""}
+        ${l.supps?.length?" · "+esc(l.supps.map(function(s){return s.name;}).join(", ")):""}
+        <span style="color:#555;font-size:11px"> — ${fp(l.unitTotal)}</span></div>`).join("");
+      return `<div class="jcard ${done?"done":"pending"}">
+        <div class="jbtns">
+          <button class="pbtn ${o.paid?"paid":"unpaid"}" onclick="togglePaid(${o.id})">P</button>
+          <button class="rbtn ${o.retrieved?"retrieved":"noretrieved"}" onclick="toggleRetrieved(${o.id})">R</button>
+        </div>
+        <div class="jinfo">
+          <div class="jmeta">
+            <div>
+              ${o.clientName?`<div class="jname">👤 ${esc(o.clientName)}</div>`:""}
+              <span class="jid">#${String(o.id).padStart(3,"0")} · ${fd(o.time)}</span>
+            </div>
+            <span class="jmeta-right">
+              <span class="jstatus ${o.paid?"paid":"unpaid"}">${o.paid?"Payé":"Impayé"}</span>
+              <button class="jdel" onclick="deleteOrder(${o.id})">✕</button>
+            </span>
+          </div>
+          <div class="jitems">${linesHtml}</div>
+          <div class="jmeta" style="margin-top:5px">
+            <span class="jtime">${ft(o.time)}</span>
+            <span class="jtotal">${fp(o.total)}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+  el.innerHTML=html;
+}
+
+function togglePaid(id){
+  const o=orders.find(x=>x.id===id); if(o){o.paid=!o.paid;saveOrders();renderJournal();}
+}
+function toggleRetrieved(id){
+  const o=orders.find(x=>x.id===id); if(o){o.retrieved=!o.retrieved;saveOrders();renderJournal();}
+}
+function deleteOrder(id){ orders=orders.filter(o=>o.id!==id); saveOrders(); renderJournal(); }
+function openReset(){
+  document.getElementById("modal-sub").textContent=`Les ${orders.length} commande(s) seront supprimées définitivement. Cette action est irréversible.`;
+  document.getElementById("modal-reset").classList.remove("hidden");
+}
+function resetJournal(){ orders=[];orderCounter=1;saveOrders();document.getElementById("modal-reset").classList.add("hidden");renderJournal(); }
+
+function shareJournal(){
+  const paye=orders.filter(o=>o.paid);
+  const attente=orders.filter(o=>!o.paid);
+  const nonRecup=orders.filter(o=>!o.retrieved);
+  const now=new Date();
+  const txt=["🧾 JOURNAL DE CAISSE",`📅 ${fd(now)} ${ft(now)}`,"","📊 BILAN",
+    `• ${orders.length} commande(s) · Total : ${fp(orders.reduce((s,o)=>s+o.total,0))}`,
+    `• ✅ Payé : ${paye.length} · ${fp(paye.reduce((s,o)=>s+o.total,0))}`,
+    `• ⏳ Impayé : ${attente.length} · ${fp(attente.reduce((s,o)=>s+o.total,0))}`,
+    `• 🟡 À récupérer : ${nonRecup.length}`,"","📋 DÉTAIL",
+    ...orders.map(o=>
+      `${o.clientName?"["+o.clientName+"] ":""}#${String(o.id).padStart(3,"0")} ${o.paid?"✅":"⏳"} ${o.retrieved?"✔":"🟡"} ${ft(o.time)} — ${fp(o.total)}\n`+
+      o.lines.map(l=>`  · ${l.itemName}`+(l.garnitures?.length?` (${l.garnitures.join(", ")})`:"")+(l.sauceText?` [${l.sauceText}]`:"")+(l.supps?.length?` + ${l.supps.map(s=>s.name).join(", ")}`:"")+"  "+fp(l.unitTotal)).join("\n")
+    )].join("\n");
+  if(navigator.share){ navigator.share({title:"Journal de caisse",text:txt}).catch(()=>{}); }
+  else { navigator.clipboard?.writeText(txt).then(()=>alert("Journal copié !")).catch(()=>prompt("Texte :",txt)); }
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────────
+const TWINS = { burger:"burgerSeul", burgerSeul:"burger", wrap:"wrapSeul", wrapSeul:"wrap" };
+
+function renderSettings(){
+  const el=document.getElementById("settings-content");
+  el.innerHTML=`<div class="slabel">⚙️ Réglages des menus</div>`+
+    Object.entries(data.menus).map(([mk,menu])=>{
+      const items=data.pools[menu.poolKey]||[];
+      const supps=data.supplements[menu.extrasKey]||[];
+      const twin=TWINS[mk];
+      const hasTwin=!!twin;
+      return `<div class="ssection" id="ss-${mk}">
+        <div class="sshead" onclick="toggleSection('${mk}')">
+          <h3><span style="color:${menu.color}">●</span> ${esc(menu.label)}</h3>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="ssbody">
+          <div class="micro-label">Nom du menu</div>
+          <div class="srow" style="margin-bottom:10px">
+            <input class="si" value="${esc(menu.label)}" onchange="updateMenuField('${mk}','label',this.value)"/>
+          </div>
+          <div class="micro-label">Contenu inclus</div>
+          <div class="srow" style="margin-bottom:10px">
+            <input class="si" value="${esc(menu.include)}" onchange="updateMenuField('${mk}','include',this.value)"/>
+          </div>
+          <hr class="divider"/>
+          <div class="micro-label">Articles</div>
+          ${hasTwin?`<span class="sync-note">🔗 Les noms sont synchronisés avec ${esc(data.menus[twin].label)}</span>`:""}
+          <div id="items-${mk}">
+            ${items.map((item,idx)=>`
+              <div class="srow">
+                <input class="si" value="${esc(item.name)}" onchange="updateItemName('${mk}',${idx},this.value)"/>
+                <input class="si si-sm" inputmode="decimal" value="${item.price}" onblur="updateItemPrice('${mk}',${idx},this.value)"/>
+                <button class="sdel" onclick="deleteItem('${mk}',${idx})">🗑</button>
+              </div>`).join("")}
+          </div>
+          <button class="sadd" onclick="addItem('${mk}')">＋ Ajouter un article</button>
+          <hr class="divider"/>
+          <div class="micro-label">Suppléments</div>
+          <div id="supps-${mk}">
+            ${supps.map((s,idx)=>`
+              <div class="srow">
+                <input class="si" value="${esc(s.name)}" onchange="updateSuppName('${mk}',${idx},this.value)"/>
+                <input class="si si-sm" inputmode="decimal" value="${s.price}" onblur="updateSuppPrice('${mk}',${idx},this.value)"/>
+                <button class="sdel" onclick="deleteSupp('${mk}',${idx})">🗑</button>
+              </div>`).join("")}
+          </div>
+          <button class="sadd" onclick="addSupp('${mk}')">＋ Ajouter un supplément</button>
+        </div>
+      </div>`;
+    }).join("");
+}
+
+function toggleSection(mk){
+  document.getElementById("ss-"+mk).classList.toggle("open");
+}
+function updateMenuField(mk,field,val){
+  data.menus[mk][field]=val; saveData();
+  if(field==="label"&&currentView==="menu") renderMenu();
+}
+
+// ITEM NAME — sync to twin's item at same index (same name)
+function updateItemName(mk,idx,val){
+  data.pools[data.menus[mk].poolKey][idx].name=val;
+  const twin=TWINS[mk];
+  if(twin&&data.pools[data.menus[twin].poolKey][idx]!==undefined){
+    data.pools[data.menus[twin].poolKey][idx].name=val;
+  }
+  saveData();
+}
+function updateItemPrice(mk,idx,rawVal){
+  const v=parseFloat(rawVal.replace(",",".")); if(isNaN(v)) return;
+  data.pools[data.menus[mk].poolKey][idx].price=v;
+  saveData();
+}
+function deleteItem(mk,idx){
+  data.pools[data.menus[mk].poolKey].splice(idx,1);
+  const twin=TWINS[mk];
+  if(twin&&data.pools[data.menus[twin].poolKey][idx]!==undefined){
+    data.pools[data.menus[twin].poolKey].splice(idx,1);
+  }
+  saveData(); renderSettings();
+  document.getElementById("ss-"+mk)?.classList.add("open");
+}
+function addItem(mk){
+  const newItem={id:uid(),name:"Nouvel article",price:0};
+  data.pools[data.menus[mk].poolKey].push(newItem);
+  const twin=TWINS[mk];
+  if(twin) data.pools[data.menus[twin].poolKey].push({id:uid(),name:"Nouvel article",price:0});
+  saveData(); renderSettings();
+  document.getElementById("ss-"+mk)?.classList.add("open");
+}
+
+function updateSuppName(mk,idx,val){ data.supplements[data.menus[mk].extrasKey][idx].name=val; saveData(); }
+function updateSuppPrice(mk,idx,rawVal){
+  const v=parseFloat(rawVal.replace(",",".")); if(!isNaN(v)) data.supplements[data.menus[mk].extrasKey][idx].price=v;
+  saveData();
+}
+function deleteSupp(mk,idx){ data.supplements[data.menus[mk].extrasKey].splice(idx,1); saveData(); renderSettings(); document.getElementById("ss-"+mk)?.classList.add("open"); }
+function addSupp(mk){
+  data.supplements[data.menus[mk].extrasKey].push({id:uid(),name:"+ Nouveau",price:0});
+  saveData(); renderSettings();
+  document.getElementById("ss-"+mk)?.classList.add("open");
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+
+</body>
+</html>
